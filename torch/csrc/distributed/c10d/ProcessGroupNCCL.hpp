@@ -2,7 +2,7 @@
 
 #ifdef USE_C10D_NCCL
 
-#if defined(__linux__) || defined(__QNX__)
+#if defined(__linux__)
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <sys/types.h>
