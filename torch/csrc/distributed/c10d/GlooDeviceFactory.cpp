@@ -22,7 +22,7 @@
 #endif
 
 // On Linux, check that the tcp transport is available.
-#ifdef __linux__
+#if defined(__linux__) || defined(__QNX__)
 #if !GLOO_HAVE_TRANSPORT_TCP
 #error "Expected the tcp transport to be available on Linux."
 #endif

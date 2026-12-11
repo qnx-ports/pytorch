@@ -501,7 +501,11 @@ std::shared_ptr<::gloo::transport::Device> ProcessGroupGloo::
   return ::c10d::GlooDeviceFactory::makeDeviceForHostname(hostname, lazyInit);
 }
 
-#if defined(__linux__) || defined(_WIN32)
+#if defined(__QNX__)
+#define HOST_NAME_MAX _POSIX_HOST_NAME_MAX
+#endif
+
+#if defined(__linux__) || defined(_WIN32) || defined(__QNX__)
 std::shared_ptr<::gloo::transport::Device> ProcessGroupGloo::
     createDefaultDevice(bool lazyInit) {
   // Use the hostname to resolve the network address to

@@ -32,6 +32,7 @@ from setuptools.command.build_ext import build_ext
 IS_WINDOWS = sys.platform == 'win32'
 IS_MACOS = sys.platform.startswith('darwin')
 IS_LINUX = sys.platform.startswith('linux')
+IS_QNX = sys.platform.startswith('qnx')
 LIB_EXT = '.pyd' if IS_WINDOWS else '.so'
 EXEC_EXT = '.exe' if IS_WINDOWS else ''
 CLIB_PREFIX = '' if IS_WINDOWS else 'lib'
@@ -461,6 +462,9 @@ def check_compiler_ok_for_platform(compiler: str) -> bool:
         if os.path.basename(compiler_path) == 'c++' and 'gcc version' in version_string:
             return True
         return any(name in compiler_path for name in _accepted_compilers_for_platform())
+    if IS_QNX:
+        # Check for 'clang' or 'clang++'
+        return version_string.startswith("QNX clang")
     if IS_MACOS:
         # Check for 'clang' or 'clang++'
         return version_string.startswith("Apple clang")
@@ -489,7 +493,7 @@ def get_compiler_abi_compatibility_and_version(compiler) -> tuple[bool, TorchVer
         logger.warning(WRONG_COMPILER_WARNING, compiler, _accepted_compilers_for_platform()[0], sys.platform, _accepted_compilers_for_platform()[0], compiler, compiler)
         return (False, TorchVersion('0.0.0'))
 
-    if IS_MACOS:
+    if IS_MACOS or IS_QNX:
         # There is no particular minimum version we need for clang, so we're good here.
         return (True, TorchVersion('0.0.0'))
     try:
@@ -1836,7 +1840,7 @@ def _get_pybind11_abi_build_flags() -> list[str]:
     return []
 
 def check_compiler_is_gcc(compiler) -> bool:
-    if not IS_LINUX:
+    if not (IS_LINUX or IS_QNX):
         return False
 
     env = os.environ.copy()
@@ -1871,7 +1875,7 @@ def _check_and_build_extension_h_precompiler_headers(
     1. Windows and MacOS have different PCH mechanism. We only support Linux currently.
     2. It only works on GCC/G++.
     '''
-    if not IS_LINUX:
+    if not (IS_LINUX or IS_QNX):
         return
 
     compiler = get_cxx_compiler()
